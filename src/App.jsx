@@ -1,33 +1,22 @@
-// src/App.jsx
-import { BrowserRouter, Route, Routes } from "react-router-dom"
-import WeatherDetails from "./pages/WeatherDetails"
-import Welcome from "./pages/Welcome"
-import Navbar from "./components/Navbar"
-import Dashboard from "./pages/Dashboard"
-import About from "./pages/About"
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Welcome from "./pages/Welcome";
+import About from "./pages/About";
+import WeatherDetails from "./pages/WeatherDetails";
+import Dashboard from "./pages/Dashboard";
 
-
-function App() {
-
-
+export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Welcome />} />
-        <Route
-          element={
-            <>
-              <Navbar />
-            </>
-          }
-        >
-          <Route path="/Dashboard" element={<Dashboard />} />
-          <Route path="/WeatherDetails" element={<WeatherDetails />} />
-          <Route path="/About" element={<About />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Router>
+      <Navbar />
+      <div className="mt-6">
+        <Routes>
+           <Route path="/" element={<Welcome />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/weather-details" element={<WeatherDetails />} />
+        </Routes>
+      </div>
+    </Router>
   )
-}
-
-export default App
+};

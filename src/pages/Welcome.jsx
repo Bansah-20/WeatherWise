@@ -9,7 +9,7 @@ export default function Welcome() {
 
             <div className="max-w-2xl">
          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold  backdrop-blur text-white mb-4">
-            Welcome to <span className="text-amber-500">WeatherWise</span>
+            Welcome to <span className="text-amber-400">WeatherWise</span>
             </h1>
 
 
