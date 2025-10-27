@@ -1,35 +1,51 @@
 // src/services/Auth-Api.js
 import axios from "axios";
 
-// ✅ Default WeatherAPI base URL
+// 🌦️ Base WeatherAPI URL (default)
 const DEFAULT_API = "https://api.weatherapi.com/v1";
 
-// ✅ Read from environment variables (recommended for security)
+// 🌦️ Environment variables (ensure these exist in your .env file)
 const CUSTOM_API = import.meta.env.VITE_WEATHER_BASE_URL?.trim();
 const WEATHER_API_KEY = import.meta.env.VITE_WEATHER_API_KEY?.trim();
 
-// ✅ Determine final API base URL
+// 🌍 Determine final base URL (fallback to default if invalid)
 const BASE_API =
   CUSTOM_API && /^https?:\/\//i.test(CUSTOM_API)
     ? CUSTOM_API.replace(/\/$/, "")
     : DEFAULT_API;
 
-// ✅ Create axios instance with default headers and API key
+// ⚡ Axios instance
 const api = axios.create({
   baseURL: BASE_API,
-  timeout: 15000,
+  timeout: 15000, // 15 seconds timeout
   headers: {
     Accept: "application/json",
     "Content-Type": "application/json",
   },
 });
 
-// ✅ Helper function to append API key to every request
+// 🔑 Append API key to every request
 function withKey(params = {}) {
   if (!WEATHER_API_KEY) {
-    console.warn("[WeatherAPI] Missing API key — check your .env file!");
+    console.warn("[WeatherAPI] ⚠️ Missing API key — check your .env file!");
   }
   return { key: WEATHER_API_KEY, ...params };
+}
+
+// 🧠 Handle API errors gracefully
+function handleApiError(error, label) {
+  if (axios.isCancel(error)) {
+    console.warn(`[WeatherAPI] ❌ ${label}: Request canceled`);
+  } else if (error.response) {
+    console.error(
+      `[WeatherAPI] ❌ ${label}: ${error.response.status} - ${error.response.data?.error?.message || "Server Error"}`
+    );
+  } else if (error.request) {
+    console.error(`[WeatherAPI] ❌ ${label}: No response from server`);
+  } else {
+    console.error(`[WeatherAPI] ❌ ${label}: ${error.message}`);
+  }
+  throw error;
 }
 
 // --- 🌤️ Current Weather
@@ -42,19 +58,17 @@ export async function fetchWeatherData(location) {
     });
     return response.data;
   } catch (error) {
-    console.error("[WeatherAPI] Error fetching current weather:", error);
-    throw error;
+    handleApiError(error, "Fetching current weather");
   }
 }
 
-// --- 🌦️ Forecast (default 7 days)
+// --- 🌦️ Forecast (default 7 days, includes hourly)
 export async function fetchForecastData(location, days = 7) {
-  if (!location || !(Number.isInteger(days) && days > 0))
-    throw new Error("Location and valid days are required");
+  if (!location) throw new Error("Location is required");
 
   try {
     const response = await api.get("/forecast.json", {
-      params: withKey({ q: location, days }),
+      params: withKey({ q: location, days, aqi: "yes", alerts: "yes" }),
     });
     return response.data;
   } catch (error) {
@@ -62,6 +76,7 @@ export async function fetchForecastData(location, days = 7) {
     throw error;
   }
 }
+
 
 // --- 🌙 Astronomy
 export async function fetchAstronomyData(location, date) {
@@ -73,8 +88,7 @@ export async function fetchAstronomyData(location, date) {
     });
     return response.data;
   } catch (error) {
-    console.error("[WeatherAPI] Error fetching astronomy data:", error);
-    throw error;
+    handleApiError(error, "Fetching astronomy data");
   }
 }
 
@@ -88,7 +102,14 @@ export async function fetchSearchData(query) {
     });
     return response.data;
   } catch (error) {
-    console.error("[WeatherAPI] Error fetching search data:", error);
-    throw error;
+    handleApiError(error, "Fetching search data");
   }
 }
+
+// --- 🌩️ Export all together (for cleaner imports)
+export default {
+  fetchWeatherData,
+  fetchForecastData,
+  fetchAstronomyData,
+  fetchSearchData,
+};
